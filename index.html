@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🐾 Animal Habitat Adventure!</title>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --pink: #FF8FAB; --pink-light: #FFD6E0;
+      --blue: #74C2E8; --blue-light: #D6F0FF;
+      --yellow: #FFD166; --yellow-light: #FFF3CD;
+      --mint: #5EC491; --mint-light: #D4F5E9;
+      --purple: #B88EFF; --purple-light: #EDE0FF;
+      --bg: #FFF5FB; --text: #4A3860; --text-light: #9888B8;
+      --shadow: 0 6px 20px rgba(180,140,200,.2);
+      --r: 22px; --r-sm: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        radial-gradient(circle, #FFD6E0 1.5px, transparent 1.5px),
+        radial-gradient(circle, #D6F0FF 1.5px, transparent 1.5px);
+      background-size: 42px 42px, 64px 64px;
+      background-position: 0 0, 22px 22px;
+      opacity: .45;
+      pointer-events: none; z-index: 0;
+    }
+    .screen { display: none; position: relative; z-index: 1; max-width: 680px; margin: 0 auto; padding: 18px 16px; min-height: 100vh; }
+    .screen.active { display: block; }
+
+    /* TOP BAR */
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    .back-btn {
+      background: white; border: none; border-radius: 50px;
+      padding: 8px 18px; font-family: 'Nunito', sans-serif; font-weight: 800;
+      font-size: 14px; color: var(--text); cursor: pointer;
+      box-shadow: var(--shadow); transition: transform .15s;
+    }
+    .back-btn:hover { transform: scale(1.05); }
+    .stars-badge {
+      background: linear-gradient(135deg, #FFD166, #FF8FAB);
+      color: white; border-radius: 50px; padding: 8px 16px;
+      font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 15px;
+      box-shadow: 0 4px 12px rgba(255,143,90,.3);
+      display: flex; align-items: center; gap: 5px;
+    }
+
+    /* HOME */
+    .home-title { text-align: center; padding: 28px 0 16px; }
+    .emoji-row { font-size: 48px; letter-spacing: 5px; display: block; animation: bounceIn .6s; }
+    .home-title h1 {
+      font-family: 'Baloo 2', sans-serif; font-size: 36px; font-weight: 800;
+      color: var(--pink); text-shadow: 3px 3px 0 #FFD6E0; margin: 8px 0 5px;
+    }
+    .home-title p { color: var(--text-light); font-size: 15px; font-weight: 700; }
+    .home-stars { text-align: center; margin: 12px 0 22px; font-family: 'Baloo 2', sans-serif; font-size: 21px; font-weight: 700; }
+    .home-stars span { background: linear-gradient(135deg, #FFD166, #FF8844); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .deco-row { text-align: center; font-size: 26px; letter-spacing: 10px; margin: 10px 0; }
+    .deco-row s { animation: float 3s ease-in-out infinite; display: inline-block; text-decoration: none; }
+    .deco-row s:nth-child(2) { animation-delay: .4s; }
+    .deco-row s:nth-child(3) { animation-delay: .8s; }
+    .deco-row s:nth-child(4) { animation-delay: 1.2s; }
+    .deco-row s:nth-child(5) { animation-delay: 1.6s; }
+
+    .game-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .game-card {
+      background: white; border-radius: var(--r); padding: 22px 14px;
+      text-align: center; cursor: pointer; box-shadow: var(--shadow);
+      border: 3px solid transparent; transition: transform .2s, box-shadow .2s;
+      position: relative; overflow: hidden;
+    }
+    .game-card::after { content: ''; position: absolute; top: -18px; right: -18px; width: 70px; height: 70px; border-radius: 50%; opacity: .1; }
+    .game-card:nth-child(1) { border-color: var(--pink-light); } .game-card:nth-child(1)::after { background: var(--pink); }
+    .game-card:nth-child(2) { border-color: var(--blue-light); } .game-card:nth-child(2)::after { background: var(--blue); }
+    .game-card:nth-child(3) { border-color: var(--yellow-light); } .game-card:nth-child(3)::after { background: var(--yellow); }
+    .game-card:nth-child(4) { border-color: var(--mint-light); } .game-card:nth-child(4)::after { background: var(--mint); }
+    .game-card:hover { transform: translateY(-4px) scale(1.02); box-shadow: 0 12px 32px rgba(180,140,200,.3); }
+    .game-card:active { transform: scale(.97); }
+    .game-card .gc-icon { font-size: 44px; display: block; margin-bottom: 9px; }
+    .game-card h3 { font-family: 'Baloo 2', sans-serif; font-size: 19px; font-weight: 700; margin-bottom: 4px; }
+    .game-card p { font-size: 12px; color: var(--text-light); font-weight: 700; line-height: 1.35; }
+    .badge { display: inline-block; margin-top: 8px; background: #FFF3CD; color: #B8860B; border-radius: 20px; padding: 3px 10px; font-size: 12px; font-weight: 800; }
+
+    /* SECTION TITLE */
+    .sec-title { font-family: 'Baloo 2', sans-serif; font-size: 27px; font-weight: 800; text-align: center; margin-bottom: 4px; }
+    .sec-sub { text-align: center; color: var(--text-light); font-size: 14px; font-weight: 700; margin-bottom: 18px; }
+
+    /* PROGRESS BAR */
+    .prog-wrap { background: var(--purple-light); border-radius: 20px; height: 11px; overflow: hidden; margin: 6px 0 4px; }
+    .prog-fill { background: linear-gradient(90deg, var(--purple), var(--pink)); height: 100%; border-radius: 20px; transition: width .4s ease; }
+    .prog-label { font-size: 13px; color: var(--text-light); font-weight: 700; }
+
+    /* SORT IT */
+    .animal-card {
+      background: white; border-radius: var(--r); padding: 28px 16px;
+      text-align: center; box-shadow: var(--shadow); margin-bottom: 16px;
+      animation: popIn .3s ease;
+    }
+    .ac-emoji { font-size: 76px; display: block; margin-bottom: 8px; filter: drop-shadow(2px 4px 6px rgba(0,0,0,.08)); }
+    .ac-name { font-family: 'Baloo 2', sans-serif; font-size: 26px; font-weight: 700; }
+    .ac-hint { color: var(--text-light); font-size: 13px; margin-top: 4px; font-weight: 700; }
+    .sort-fb { text-align: center; min-height: 36px; font-family: 'Baloo 2', sans-serif; font-size: 18px; font-weight: 700; margin: 8px 0; }
+    .sort-fb.ok { color: var(--mint); } .sort-fb.no { color: #FF6B6B; }
+    .hab-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .hab-btn {
+      background: white; border: 2.5px solid #EDE0FF; border-radius: var(--r-sm);
+      padding: 11px 4px; text-align: center; cursor: pointer;
+      font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 12px; color: var(--text);
+      transition: all .15s;
+    }
+    .hab-btn .hi { font-size: 26px; display: block; margin-bottom: 3px; }
+    .hab-btn:hover { transform: scale(1.07); border-color: var(--purple); background: var(--purple-light); }
+    .hab-btn.ok { background: var(--mint-light); border-color: var(--mint); animation: correctBounce .4s; }
+    .hab-btn.no { background: #FFE0E0; border-color: #FF9999; animation: shake .3s; }
+
+    /* MEMORY MATCH */
+    .mem-stats {
+      display: flex; justify-content: space-between; background: white;
+      border-radius: var(--r-sm); padding: 11px 18px; margin-bottom: 14px;
+      box-shadow: var(--shadow); font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 15px;
+    }
+    .mem-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
+    .mc { aspect-ratio: 1; perspective: 600px; cursor: pointer; }
+    .mc-inner {
+      width: 100%; height: 100%; position: relative;
+      transform-style: preserve-3d; transition: transform .4s; border-radius: var(--r-sm);
+    }
+    .mc.flipped .mc-inner { transform: rotateY(180deg); }
+    .mc.matched .mc-inner { animation: matchPulse .5s; }
+    .mc-front, .mc-back {
+      position: absolute; inset: 0; border-radius: var(--r-sm);
+      backface-visibility: hidden; display: flex; align-items: center; justify-content: center;
+    }
+    .mc-front {
+      background: linear-gradient(135deg, #C8A0FF, #FF8FAB);
+      box-shadow: 0 4px 10px rgba(180,140,200,.3); font-size: 30px;
+    }
+    .mc-back {
+      background: white; border: 2.5px solid #EDE0FF; transform: rotateY(180deg);
+      flex-direction: column; gap: 3px; padding: 6px; text-align: center;
+    }
+    .mc-back .me { font-size: 30px; }
+    .mc-back .ml { font-size: 10px; font-weight: 800; color: var(--text); font-family: 'Nunito', sans-serif; line-height: 1.2; }
+    .mc.matched .mc-back { background: var(--mint-light); border-color: var(--mint); }
+
+    /* QUIZ */
+    .quiz-card {
+      background: white; border-radius: var(--r); padding: 22px 18px;
+      box-shadow: var(--shadow); margin-bottom: 14px;
+      border-left: 5px solid var(--blue);
+    }
+    .quiz-num { font-size: 12px; color: var(--text-light); font-weight: 800; margin-bottom: 6px; }
+    .quiz-icon { font-size: 52px; text-align: center; display: block; margin: 10px 0; }
+    .quiz-q { font-family: 'Baloo 2', sans-serif; font-size: 21px; font-weight: 700; line-height: 1.3; }
+    .quiz-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .qopt {
+      background: white; border: 2.5px solid #EDE0FF; border-radius: var(--r-sm);
+      padding: 13px 10px; cursor: pointer; font-family: 'Nunito', sans-serif;
+      font-weight: 800; font-size: 14px; color: var(--text); text-align: center;
+      transition: all .15s; display: flex; align-items: center; justify-content: center; gap: 7px;
+    }
+    .qopt:hover:not(:disabled) { border-color: var(--blue); background: var(--blue-light); transform: scale(1.02); }
+    .qopt.ok { background: var(--mint-light); border-color: var(--mint); color: #1A7A4A; }
+    .qopt.no { background: #FFE0E0; border-color: #FF9999; color: #CC4444; }
+    .qopt:disabled { cursor: default; }
+    .quiz-fb { text-align: center; font-family: 'Baloo 2', sans-serif; font-size: 17px; font-weight: 700; min-height: 28px; margin: 10px 0 6px; }
+    .next-btn {
+      display: block; width: 100%;
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      color: white; border: none; border-radius: 50px; padding: 13px;
+      font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 17px;
+      cursor: pointer; transition: transform .15s, opacity .15s; margin-top: 6px;
+    }
+    .next-btn:hover { transform: scale(1.02); }
+    .next-btn:disabled { opacity: .45; cursor: default; transform: none; }
+
+    /* EXPLORE */
+    .exp-list { display: flex; flex-direction: column; gap: 12px; }
+    .exp-card {
+      background: white; border-radius: var(--r); overflow: hidden;
+      box-shadow: var(--shadow); cursor: pointer; transition: transform .2s;
+    }
+    .exp-card:hover { transform: scale(1.01); }
+    .exp-header {
+      padding: 15px 18px; display: flex; align-items: center; gap: 13px;
+    }
+    .exp-icon { font-size: 40px; }
+    .exp-txt h3 { font-family: 'Baloo 2', sans-serif; font-size: 21px; font-weight: 700; }
+    .exp-txt p { font-size: 12px; color: var(--text-light); font-weight: 700; margin-top: 1px; }
+    .exp-chevron { margin-left: auto; font-size: 22px; font-style: normal; transition: transform .3s; }
+    .exp-card.open .exp-chevron { transform: rotate(180deg); }
+    .exp-detail { display: none; padding: 0 18px 16px; }
+    .exp-card.open .exp-detail { display: block; }
+    .animals-row { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 12px; }
+    .a-tag {
+      background: #F5F0FF; border-radius: 50px; padding: 4px 11px;
+      font-weight: 800; font-size: 13px; display: flex; align-items: center; gap: 5px;
+    }
+    .facts-list { display: flex; flex-direction: column; gap: 7px; }
+    .fact-item {
+      display: flex; gap: 8px; align-items: flex-start;
+      background: #FFFBF0; border-radius: var(--r-sm); padding: 9px 11px;
+      font-size: 13px; font-weight: 700; border-left: 3px solid var(--yellow);
+      line-height: 1.4;
+    }
+    /* habitat color headers */
+    .oc .exp-header { background: linear-gradient(135deg, #74C2E8 0%, #D6F0FF 100%); }
+    .fo .exp-header { background: linear-gradient(135deg, #5EC491 0%, #D4F5E9 100%); }
+    .de .exp-header { background: linear-gradient(135deg, #FFD166 0%, #FFF3CD 100%); }
+    .ar .exp-header { background: linear-gradient(135deg, #A8D8FF 0%, #E8F4FF 100%); }
+    .sa .exp-header { background: linear-gradient(135deg, #FFAA6B 0%, #FFE8D6 100%); }
+
+    /* COMPLETE */
+    .comp-wrap { text-align: center; padding: 40px 16px; }
+    .comp-emoji { font-size: 80px; display: block; animation: bounceIn .5s; }
+    .comp-title { font-family: 'Baloo 2', sans-serif; font-size: 30px; font-weight: 800; color: var(--pink); margin: 14px 0 6px; }
+    .comp-score { font-family: 'Baloo 2', sans-serif; font-size: 20px; font-weight: 700; margin-bottom: 16px; }
+    .comp-stars { font-size: 48px; letter-spacing: 6px; display: block; margin: 8px 0 22px; animation: starDrop .6s; }
+    .big-btn {
+      display: inline-block; background: linear-gradient(135deg, var(--pink), var(--purple));
+      color: white; border: none; border-radius: 50px; padding: 13px 28px;
+      font-family: 'Baloo 2', sans-serif; font-weight: 700; font-size: 18px;
+      cursor: pointer; margin: 5px; transition: transform .15s;
+    }
+    .big-btn:hover { transform: scale(1.05); }
+    .big-btn.alt { background: white; color: var(--text); border: 2.5px solid #EDE0FF; }
+
+    /* FLOATING STAR BURST */
+    .starburst {
+      position: fixed; pointer-events: none; z-index: 9999;
+      font-size: 32px; animation: burstAnim .85s forwards;
+    }
+
+    /* ANIMATIONS */
+    @keyframes bounceIn {
+      0% { transform: scale(.5); opacity: 0; }
+      70% { transform: scale(1.12); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes popIn {
+      0% { transform: translateY(18px); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes correctBounce {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.18); }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    @keyframes matchPulse {
+      0%, 100% { transform: scale(1) rotateY(180deg); }
+      50% { transform: scale(1.12) rotateY(180deg); }
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    @keyframes starDrop {
+      0% { transform: translateY(-18px); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes burstAnim {
+      0% { transform: scale(0) translateY(0); opacity: 1; }
+      100% { transform: scale(1.6) translateY(-75px); opacity: 0; }
+    }
+
+    @media (max-width: 440px) {
+      .hab-grid { gap: 5px; }
+      .hab-btn { font-size: 10px; padding: 9px 2px; }
+      .hab-btn .hi { font-size: 22px; }
+      .home-title h1 { font-size: 28px; }
+      .mem-grid { gap: 6px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════ HOME ══════════════════ -->
+<div id="home" class="screen active">
+  <div class="home-title">
+    <span class="emoji-row">🌍🌊🌲🏜️❄️🌾</span>
+    <h1>Animal Habitat<br>Adventure!</h1>
+    <p>Learn where animals live! 🐾</p>
+  </div>
+  <div class="deco-row">
+    <s>🐬</s><s>🦊</s><s>🐘</s><s>🐧</s><s>🐪</s>
+  </div>
+  <div class="home-stars">⭐ Stars Collected: <span id="total-stars">0</span></div>
+  <div class="game-grid">
+    <div class="game-card" onclick="startSort()">
+      <span class="gc-icon">🎯</span>
+      <h3>Sort It!</h3>
+      <p>Match each animal to where it lives</p>
+      <span class="badge">Earn up to ⭐⭐⭐</span>
+    </div>
+    <div class="game-card" onclick="startMemory()">
+      <span class="gc-icon">🃏</span>
+      <h3>Memory Match</h3>
+      <p>Flip cards to find the pairs!</p>
+      <span class="badge">Earn up to ⭐⭐⭐</span>
+    </div>
+    <div class="game-card" onclick="startQuiz()">
+      <span class="gc-icon">❓</span>
+      <h3>Quiz Time!</h3>
+      <p>Answer 10 animal questions</p>
+      <span class="badge">Earn up to ⭐⭐⭐</span>
+    </div>
+    <div class="game-card" onclick="showExplore()">
+      <span class="gc-icon">🔍</span>
+      <h3>Explore!</h3>
+      <p>Discover amazing habitat facts</p>
+      <span class="badge">No pressure! 😊</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ SORT IT ══════════════════ -->
+<div id="sort-screen" class="screen">
+  <div class="top-bar">
+    <button class="back-btn" onclick="goHome()">⬅ Home</button>
+    <div class="stars-badge">⭐ <span id="sort-stars">0</span></div>
+  </div>
+  <div class="sec-title">🎯 Sort It!</div>
+  <div class="sec-sub">Tap the right habitat for each animal!</div>
+  <div style="margin-bottom:14px">
+    <span class="prog-label" id="sort-prog-label">0 / 12 sorted</span>
+    <div class="prog-wrap"><div class="prog-fill" id="sort-bar" style="width:0%"></div></div>
+  </div>
+  <div class="animal-card" id="ac">
+    <span class="ac-emoji" id="ac-emoji">🐬</span>
+    <div class="ac-name" id="ac-name">Dolphin</div>
+    <div class="ac-hint" id="ac-hint">Where do I live? 🤔</div>
+  </div>
+  <div class="sort-fb" id="sort-fb"></div>
+  <div class="hab-grid" id="hab-grid"></div>
+</div>
+
+<!-- ══════════════════ MEMORY MATCH ══════════════════ -->
+<div id="memory-screen" class="screen">
+  <div class="top-bar">
+    <button class="back-btn" onclick="goHome()">⬅ Home</button>
+    <div class="stars-badge">⭐ <span id="mem-stars">0</span></div>
+  </div>
+  <div class="sec-title">🃏 Memory Match</div>
+  <div class="sec-sub">Match the animal to its habitat!</div>
+  <div class="mem-stats">
+    <span>🔄 Flips: <span id="flip-count">0</span></span>
+    <span>✅ Pairs: <span id="pair-count">0</span> / 8</span>
+  </div>
+  <div class="mem-grid" id="mem-grid"></div>
+</div>
+
+<!-- ══════════════════ QUIZ ══════════════════ -->
+<div id="quiz-screen" class="screen">
+  <div class="top-bar">
+    <button class="back-btn" onclick="goHome()">⬅ Home</button>
+    <div class="stars-badge">⭐ <span id="quiz-stars">0</span></div>
+  </div>
+  <div class="sec-title">❓ Quiz Time!</div>
+  <div class="sec-sub">How much do you know about animals?</div>
+  <div class="quiz-card">
+    <div class="quiz-num" id="quiz-num">Question 1 of 10</div>
+    <span class="quiz-icon" id="quiz-icon">🐬</span>
+    <div class="quiz-q" id="quiz-q">Where does a dolphin live?</div>
+  </div>
+  <div class="quiz-opts" id="quiz-opts"></div>
+  <div class="quiz-fb" id="quiz-fb"></div>
+  <button class="next-btn" id="next-btn" onclick="nextQ()" disabled>Next Question ➡️</button>
+</div>
+
+<!-- ══════════════════ EXPLORE ══════════════════ -->
+<div id="explore-screen" class="screen">
+  <div class="top-bar">
+    <button class="back-btn" onclick="goHome()">⬅ Home</button>
+    <div class="stars-badge">🔍 Explorer!</div>
+  </div>
+  <div class="sec-title">🔍 Explore Habitats!</div>
+  <div class="sec-sub">Tap a habitat to discover cool facts!</div>
+  <div class="exp-list" id="exp-list"></div>
+</div>
+
+<!-- ══════════════════ COMPLETE ══════════════════ -->
+<div id="complete-screen" class="screen">
+  <div class="comp-wrap">
+    <span class="comp-emoji" id="comp-emoji">🎉</span>
+    <div class="comp-title" id="comp-title">Amazing!</div>
+    <div class="comp-score" id="comp-score"></div>
+    <span class="comp-stars" id="comp-stars">⭐⭐⭐</span>
+    <br>
+    <button class="big-btn" id="replay-btn">Play Again 🔄</button>
+    <button class="big-btn alt" onclick="goHome()">🏠 Home</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+//  DATA
+// ═══════════════════════════════════════════════
+const HABS = [
+  { id:'ocean',   label:'Ocean',   icon:'🌊' },
+  { id:'forest',  label:'Forest',  icon:'🌲' },
+  { id:'desert',  label:'Desert',  icon:'🏜️' },
+  { id:'arctic',  label:'Arctic',  icon:'❄️' },
+  { id:'savanna', label:'Savanna', icon:'🌾' },
+];
+
+const ANIMALS = [
+  { e:'🐬', n:'Dolphin',     h:'ocean',   t:'I jump and splash in the sea!' },
+  { e:'🐙', n:'Octopus',     h:'ocean',   t:'I have 8 wiggly arms!' },
+  { e:'🦈', n:'Shark',       h:'ocean',   t:'I have hundreds of teeth!' },
+  { e:'🐠', n:'Clownfish',   h:'ocean',   t:'My friend is a big sea anemone!' },
+  { e:'🦞', n:'Lobster',     h:'ocean',   t:'I walk sideways on the ocean floor!' },
+  { e:'🐻', n:'Bear',        h:'forest',  t:'I love honey and sleep all winter!' },
+  { e:'🦊', n:'Fox',         h:'forest',  t:'I am clever and have fluffy ears!' },
+  { e:'🦝', n:'Raccoon',     h:'forest',  t:'I have a stripey tail like a bandit!' },
+  { e:'🦌', n:'Deer',        h:'forest',  t:'I have beautiful branching antlers!' },
+  { e:'🐿️', n:'Squirrel',   h:'forest',  t:'I bury acorns to eat in winter!' },
+  { e:'🐪', n:'Camel',       h:'desert',  t:'I can go days without drinking water!' },
+  { e:'🦎', n:'Lizard',      h:'desert',  t:'I love to sunbathe on hot rocks!' },
+  { e:'🦂', n:'Scorpion',    h:'desert',  t:'I glow under a special blue light!' },
+  { e:'🐍', n:'Snake',       h:'desert',  t:'I slither silently through the sand!' },
+  { e:'🦅', n:'Eagle',       h:'desert',  t:'I can spot a mouse from a mile up!' },
+  { e:'🐧', n:'Penguin',     h:'arctic',  t:'I slide on my belly on the ice!' },
+  { e:'🐻‍❄️', n:'Polar Bear', h:'arctic',  t:'My fur keeps me super cozy in the cold!' },
+  { e:'🦭', n:'Seal',        h:'arctic',  t:'I love catching fish in icy water!' },
+  { e:'🐳', n:'Whale',       h:'arctic',  t:'I sing beautiful songs underwater!' },
+  { e:'🦢', n:'Snow Goose',  h:'arctic',  t:'I fly thousands of miles to stay warm!' },
+  { e:'🦁', n:'Lion',        h:'savanna', t:'I am the king! I love to nap!' },
+  { e:'🦒', n:'Giraffe',     h:'savanna', t:'I can eat leaves from the tallest trees!' },
+  { e:'🐘', n:'Elephant',    h:'savanna', t:'I never forget a face!' },
+  { e:'🦓', n:'Zebra',       h:'savanna', t:'My stripes are like a fingerprint — unique!' },
+  { e:'🦏', n:'Rhino',       h:'savanna', t:'My horn is made of the same stuff as your nails!' },
+];
+
+const EXPLORE = [
+  {
+    cls:'oc', icon:'🌊', label:'The Ocean',
+    tag:'Covers 71% of our whole planet! 🌍',
+    animals:['🐬 Dolphin','🐙 Octopus','🦈 Shark','🐠 Clownfish','🦞 Lobster','🐡 Pufferfish','🐚 Sea Turtle'],
+    facts:[
+      '🌊 The deepest part of the ocean is so deep that Mount Everest could fit inside it!',
+      '🐬 Dolphins have names for each other — they whistle to call their friends!',
+      '🐙 Octopuses have THREE hearts, NINE brains, and BLUE blood. Wow!',
+      '🦈 Sharks are older than trees — they swam around over 400 million years ago!',
+    ]
+  },
+  {
+    cls:'fo', icon:'🌲', label:'The Forest',
+    tag:'More than half of ALL species live here! 🌿',
+    animals:['🐻 Bear','🦊 Fox','🦝 Raccoon','🦌 Deer','🐿️ Squirrel','🦉 Owl','🐗 Wild Boar'],
+    facts:[
+      '🌲 One giant tree can be home to hundreds of different animals!',
+      '🐻 Bears can smell food from 20 miles away — their nose is 2,100 times better than ours!',
+      '🦉 Owls can turn their heads almost all the way around without moving their body!',
+      '🍄 Trees use underground mushroom networks to share food and messages with each other!',
+    ]
+  },
+  {
+    cls:'de', icon:'🏜️', label:'The Desert',
+    tag:'One-third of Earth\'s land is desert! 🌵',
+    animals:['🐪 Camel','🦎 Lizard','🦂 Scorpion','🐍 Snake','🦅 Eagle','🐁 Kangaroo Rat','🦔 Desert Hedgehog'],
+    facts:[
+      '🌵 A cactus can store hundreds of litres of water in its thick trunk!',
+      '🐪 A camel\'s hump stores FAT for energy — not water!',
+      '🌡️ The Sahara Desert can get as hot as 58°C — hotter than an oven set to low!',
+      '🦂 Scorpions glow bright blue-green under UV light. Scientists still don\'t know exactly why!',
+    ]
+  },
+  {
+    cls:'ar', icon:'❄️', label:'The Arctic',
+    tag:'Can get to −70°C in winter! 🧊',
+    animals:['🐧 Penguin','🐻‍❄️ Polar Bear','🦭 Seal','🐳 Whale','🦢 Snow Goose','🐺 Arctic Wolf','🦊 Arctic Fox'],
+    facts:[
+      '🐻‍❄️ Polar bear fur looks white but is actually CLEAR — like tiny see-through straws!',
+      '🐧 Penguin dads keep their eggs warm by balancing them on their feet for 2 whole months!',
+      '🌊 The Arctic Ocean freezes over in winter, making a giant walking surface for polar bears!',
+      '❄️ An arctic fox can survive temperatures of −50°C without even shivering!',
+    ]
+  },
+  {
+    cls:'sa', icon:'🌾', label:'The Savanna',
+    tag:'Wide open grasslands under big skies! 🌅',
+    animals:['🦁 Lion','🦒 Giraffe','🐘 Elephant','🦓 Zebra','🦏 Rhino','🐆 Cheetah','🦛 Hippo'],
+    facts:[
+      '🦒 A giraffe\'s purple tongue is 45 cm long — as long as your whole arm!',
+      '🐘 Elephants can recognise themselves in mirrors — that\'s a sign of genius!',
+      '🦁 Lions sleep up to 20 hours a day. They are the CHAMPION nappers of the animal world!',
+      '🐆 A cheetah can go from 0 to 100 km/h in just 3 seconds — faster than a sports car!',
+    ]
+  },
+];
+
+const QUIZ = [
+  { q:'Where does a dolphin live?',      icon:'🐬', a:'Ocean',   opts:['Ocean','Forest','Desert','Arctic']   },
+  { q:'Where does a polar bear live?',   icon:'🐻‍❄️', a:'Arctic',  opts:['Savanna','Ocean','Arctic','Forest']  },
+  { q:'Where does a camel live?',        icon:'🐪', a:'Desert',  opts:['Forest','Desert','Ocean','Arctic']   },
+  { q:'A lion lives on the...?',         icon:'🦁', a:'Savanna', opts:['Arctic','Desert','Forest','Savanna'] },
+  { q:'Where do foxes and squirrels live?', icon:'🦊', a:'Forest', opts:['Ocean','Forest','Desert','Savanna'] },
+  { q:'Where does a penguin live?',      icon:'🐧', a:'Arctic',  opts:['Ocean','Desert','Arctic','Savanna']  },
+  { q:'Where does a shark swim?',        icon:'🦈', a:'Ocean',   opts:['Forest','Ocean','Arctic','Savanna']  },
+  { q:'A giraffe lives on the...?',      icon:'🦒', a:'Savanna', opts:['Savanna','Forest','Arctic','Desert'] },
+  { q:'Where do lizards and scorpions live?', icon:'🦎', a:'Desert', opts:['Ocean','Arctic','Desert','Forest'] },
+  { q:'Where does a whale live?',        icon:'🐳', a:'Ocean',   opts:['Desert','Ocean','Forest','Savanna']  },
+];
+
+// ═══════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════
+let totalStars = 0;
+
+// sort
+let sA = [], sIdx = 0, sCorrect = 0, sBlocked = false;
+// memory
+let mCards = [], mFlipped = [], mMatched = 0, mFlips = 0, mLocked = false;
+// quiz
+let qQ = [], qIdx = 0, qCorrect = 0, qAnswered = false;
+
+// ═══════════════════════════════════════════════
+//  UTILITIES
+// ═══════════════════════════════════════════════
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function goHome() {
+  document.getElementById('total-stars').textContent = totalStars;
+  show('home');
+}
+function addStars(n) {
+  totalStars += n;
+  document.getElementById('total-stars').textContent = totalStars;
+}
+function shuffle(a) { return [...a].sort(() => Math.random() - .5); }
+
+function burst(x, y) {
+  ['⭐','✨','🌟','💫'].forEach((e, i) => {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'starburst';
+      el.textContent = e;
+      el.style.left = (x + (Math.random()-.5)*70) + 'px';
+      el.style.top  = (y + (Math.random()-.5)*30) + 'px';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 900);
+    }, i * 80);
+  });
+}
+
+function showComplete(title, score, stars, replayFn) {
+  document.getElementById('comp-emoji').textContent  = stars === 3 ? '🏆' : stars === 2 ? '🎉' : '😊';
+  document.getElementById('comp-title').textContent  = title;
+  document.getElementById('comp-score').textContent  = score;
+  document.getElementById('comp-stars').textContent  = '⭐'.repeat(stars) + '☆'.repeat(3-stars);
+  document.getElementById('replay-btn').onclick = replayFn;
+  show('complete-screen');
+  // celebrate!
+  setTimeout(() => {
+    for (let i = 0; i < 10; i++) {
+      setTimeout(() => burst(
+        window.innerWidth  * (.2 + Math.random()*.6),
+        window.innerHeight * (.15 + Math.random()*.4)
+      ), i * 110);
+    }
+  }, 250);
+}
+
+// ═══════════════════════════════════════════════
+//  SORT IT
+// ═══════════════════════════════════════════════
+function startSort() {
+  sA = shuffle(ANIMALS).slice(0, 12);
+  sIdx = 0; sCorrect = 0; sBlocked = false;
+  document.getElementById('sort-stars').textContent = '0';
+  // render habitat buttons
+  document.getElementById('hab-grid').innerHTML = HABS.map(h =>
+    `<button class="hab-btn" id="hb-${h.id}" onclick="checkSort('${h.id}',this)">
+      <span class="hi">${h.icon}</span>${h.label}
+    </button>`
+  ).join('');
+  renderSortCard();
+  show('sort-screen');
+}
+
+function renderSortCard() {
+  if (sIdx >= sA.length) { finishSort(); return; }
+  const a = sA[sIdx];
+  // re-animate
+  const c = document.getElementById('ac');
+  c.style.animation = 'none'; void c.offsetWidth; c.style.animation = 'popIn .3s ease';
+  document.getElementById('ac-emoji').textContent = a.e;
+  document.getElementById('ac-name').textContent  = a.n;
+  document.getElementById('ac-hint').textContent  = a.t;
+  document.getElementById('sort-fb').textContent  = '';
+  document.getElementById('sort-fb').className    = 'sort-fb';
+  const pct = (sIdx / sA.length) * 100;
+  document.getElementById('sort-bar').style.width = pct + '%';
+  document.getElementById('sort-prog-label').textContent = `${sIdx} / ${sA.length} sorted`;
+  HABS.forEach(h => {
+    const b = document.getElementById('hb-' + h.id);
+    b.classList.remove('ok','no');
+    b.disabled = false;
+  });
+  sBlocked = false;
+}
+
+function checkSort(habId, btn) {
+  if (sBlocked) return;
+  sBlocked = true;
+  HABS.forEach(h => document.getElementById('hb-' + h.id).disabled = true);
+  const fb = document.getElementById('sort-fb');
+  if (sA[sIdx].h === habId) {
+    btn.classList.add('ok');
+    fb.textContent = '🎉 Yes! ' + sA[sIdx].n + ' loves the ' + HABS.find(h=>h.id===habId).label + '!';
+    fb.className = 'sort-fb ok';
+    sCorrect++;
+    const r = btn.getBoundingClientRect();
+    burst(r.left + r.width/2, r.top + r.height/2);
+  } else {
+    btn.classList.add('no');
+    const correct = HABS.find(h=>h.id===sA[sIdx].h);
+    document.getElementById('hb-'+correct.id).classList.add('ok');
+    fb.textContent = `Not quite! ${sA[sIdx].n} lives in the ${correct.label} ${correct.icon}`;
+    fb.className = 'sort-fb no';
+  }
+  sIdx++;
+  setTimeout(renderSortCard, 1600);
+}
+
+function finishSort() {
+  const stars = sCorrect >= 10 ? 3 : sCorrect >= 7 ? 2 : 1;
+  addStars(stars);
+  showComplete(
+    sCorrect === 12 ? '🌟 Perfect Sorting!' : sCorrect >= 8 ? '🎉 Great Job!' : '😊 Good Try!',
+    `You sorted ${sCorrect} out of ${sA.length} animals correctly!`,
+    stars, startSort
+  );
+}
+
+// ═══════════════════════════════════════════════
+//  MEMORY MATCH
+// ═══════════════════════════════════════════════
+function startMemory() {
+  mFlipped = []; mMatched = 0; mFlips = 0; mLocked = false;
+  document.getElementById('mem-stars').textContent = '0';
+  document.getElementById('flip-count').textContent = '0';
+  document.getElementById('pair-count').textContent = '0';
+  const picked = shuffle(ANIMALS).slice(0,8);
+  const pairs = [];
+  picked.forEach((a, i) => {
+    const hab = HABS.find(h=>h.id===a.h);
+    pairs.push({ pid:i, type:'animal',  em:a.e,     lbl:a.n,       idx:null, flipped:false, matched:false });
+    pairs.push({ pid:i, type:'habitat', em:hab.icon, lbl:hab.label, idx:null, flipped:false, matched:false });
+  });
+  mCards = shuffle(pairs).map((c,i) => ({ ...c, idx:i }));
+  document.getElementById('mem-grid').innerHTML = mCards.map((c,i) =>
+    `<div class="mc" id="mc${i}" onclick="flipCard(${i})">
+      <div class="mc-inner">
+        <div class="mc-front">🐾</div>
+        <div class="mc-back">
+          <span class="me">${c.em}</span>
+          <span class="ml">${c.lbl}</span>
+        </div>
+      </div>
+    </div>`
+  ).join('');
+  show('memory-screen');
+}
+
+function flipCard(i) {
+  if (mLocked) return;
+  const c = mCards[i];
+  if (c.flipped || c.matched) return;
+  if (mFlipped.length === 1 && mFlipped[0] === i) return;
+  c.flipped = true;
+  document.getElementById('mc'+i).classList.add('flipped');
+  mFlipped.push(i);
+  mFlips++;
+  document.getElementById('flip-count').textContent = mFlips;
+  if (mFlipped.length === 2) {
+    mLocked = true;
+    const [a,b] = mFlipped;
+    const ca = mCards[a], cb = mCards[b];
+    if (ca.pid === cb.pid && ca.type !== cb.type) {
+      // match!
+      ca.matched = cb.matched = true;
+      document.getElementById('mc'+a).classList.add('matched');
+      document.getElementById('mc'+b).classList.add('matched');
+      mMatched++;
+      document.getElementById('pair-count').textContent = mMatched;
+      const r = document.getElementById('mc'+a).getBoundingClientRect();
+      burst(r.left+r.width/2, r.top+r.height/2);
+      mFlipped = [];
+      mLocked = false;
+      if (mMatched === 8) setTimeout(finishMemory, 600);
+    } else {
+      setTimeout(() => {
+        mCards[a].flipped = mCards[b].flipped = false;
+        document.getElementById('mc'+a).classList.remove('flipped');
+        document.getElementById('mc'+b).classList.remove('flipped');
+        mFlipped = [];
+        mLocked = false;
+      }, 1100);
+    }
+  }
+}
+
+function finishMemory() {
+  const stars = mFlips <= 16 ? 3 : mFlips <= 24 ? 2 : 1;
+  addStars(stars);
+  showComplete(
+    mFlips <= 16 ? '🧠 Memory Master!' : mFlips <= 24 ? '🎉 Great Memory!' : '😊 You Got Them All!',
+    `You matched all 8 pairs in ${mFlips} flips!`,
+    stars, startMemory
+  );
+}
+
+// ═══════════════════════════════════════════════
+//  QUIZ
+// ═══════════════════════════════════════════════
+function startQuiz() {
+  qQ = shuffle(QUIZ); qIdx = 0; qCorrect = 0; qAnswered = false;
+  document.getElementById('quiz-stars').textContent = '0';
+  renderQ();
+  show('quiz-screen');
+}
+
+function renderQ() {
+  if (qIdx >= qQ.length) { finishQuiz(); return; }
+  const q = qQ[qIdx]; qAnswered = false;
+  document.getElementById('quiz-num').textContent = `Question ${qIdx+1} of ${qQ.length}`;
+  document.getElementById('quiz-icon').textContent = q.icon;
+  document.getElementById('quiz-q').textContent   = q.q;
+  document.getElementById('quiz-fb').textContent  = '';
+  document.getElementById('next-btn').disabled = true;
+  document.getElementById('next-btn').textContent = 'Next Question ➡️';
+  document.getElementById('quiz-opts').innerHTML = shuffle(q.opts).map(opt => {
+    const hi = HABS.find(h=>h.label===opt)?.icon || '🌍';
+    return `<button class="qopt" onclick="checkQ('${opt}',this,'${q.a}')">${hi} ${opt}</button>`;
+  }).join('');
+}
+
+function checkQ(chosen, btn, answer) {
+  if (qAnswered) return;
+  qAnswered = true;
+  document.querySelectorAll('.qopt').forEach(b => b.disabled = true);
+  const fb = document.getElementById('quiz-fb');
+  if (chosen === answer) {
+    btn.classList.add('ok');
+    fb.textContent = '🌟 Correct! You\'re a star!';
+    fb.style.color = 'var(--mint)';
+    qCorrect++;
+    const r = btn.getBoundingClientRect();
+    burst(r.left+r.width/2, r.top);
+  } else {
+    btn.classList.add('no');
+    document.querySelectorAll('.qopt').forEach(b => {
+      if (b.textContent.trim().endsWith(answer) || b.textContent.includes(answer)) b.classList.add('ok');
+    });
+    fb.textContent = `Not quite! The answer was ${answer}!`;
+    fb.style.color = '#FF6B6B';
+  }
+  const nextBtn = document.getElementById('next-btn');
+  nextBtn.disabled = false;
+  nextBtn.textContent = qIdx < qQ.length-1 ? 'Next Question ➡️' : 'See My Results! 🎊';
+}
+
+function nextQ() {
+  qIdx++;
+  renderQ();
+}
+
+function finishQuiz() {
+  const stars = qCorrect === 10 ? 3 : qCorrect >= 6 ? 2 : 1;
+  addStars(stars);
+  showComplete(
+    qCorrect === 10 ? '🏆 Perfect Score!' : qCorrect >= 7 ? '🌟 Quiz Champion!' : '😊 Well Done!',
+    `You got ${qCorrect} out of ${qQ.length} questions right!`,
+    stars, startQuiz
+  );
+}
+
+// ═══════════════════════════════════════════════
+//  EXPLORE
+// ═══════════════════════════════════════════════
+function showExplore() {
+  document.getElementById('exp-list').innerHTML = EXPLORE.map(h =>
+    `<div class="exp-card ${h.cls}" id="exp-${h.cls}" onclick="toggleExp('${h.cls}')">
+      <div class="exp-header">
+        <span class="exp-icon">${h.icon}</span>
+        <div class="exp-txt">
+          <h3>${h.label}</h3>
+          <p>${h.tag}</p>
+        </div>
+        <i class="exp-chevron">⌄</i>
+      </div>
+      <div class="exp-detail">
+        <div class="animals-row">
+          ${h.animals.map(a=>`<span class="a-tag">${a}</span>`).join('')}
+        </div>
+        <div class="facts-list">
+          ${h.facts.map(f=>`<div class="fact-item">${f}</div>`).join('')}
+        </div>
+      </div>
+    </div>`
+  ).join('');
+  show('explore-screen');
+}
+
+function toggleExp(cls) {
+  document.getElementById('exp-'+cls).classList.toggle('open');
+}
+</script>
+</body>
+</html>
